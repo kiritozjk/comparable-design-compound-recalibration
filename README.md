@@ -12,3 +12,11 @@ Source problem: X. Li and C. Yang, *Recalibrating Many Questions with Few Labels
 - SHA256SUMS: payload hashes, excluding itself and ZIP.
 
 The analytical argument, not finite tests, establishes the theorem. No external peer review, certified worldwide priority or climate-data validation is claimed. ChatGPT assisted with proof development, verification and manuscript preparation; AI systems are not scholarly authors. Original scholarly text CC BY 4.0; original code MIT, to the extent of rights held.
+
+## Published archive (2026-12-01)
+
+- Version DOI: [10.5281/zenodo.24735784](https://doi.org/10.5281/zenodo.24735784)
+- Concept DOI: 10.5281/zenodo.24735783
+- [GitHub v0.1](https://github.com/kiritozjk/comparable-design-compound-recalibration/releases/tag/v0.1), immutable commit `9582da2fab864536491991268cee72c89bb15155`.
+- Actual Zenodo ZIP: 200648 bytes; MD5 `398ee24c4be2a6065d94568bbb8ed9b1`; SHA256 `d8961c53ee71501087317ace6856f9b5837f47f29a7ec5ae75c35407f67bab6e`; 12/12 exact tagged blob matches. No missing, extra or changed files.
+- Post-release DOI entry only; tagged README and SHA256SUMS unchanged.
