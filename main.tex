@@ -1,0 +1,131 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\TV}{\operatorname{TV}}
+\title{Adaptive compound recalibration under comparable, unknown output laws}
+\author{Jingkun Zhang\\\small Independent Researcher\\\small ORCID: 0009-0002-5055-2527}
+\date{December 2, 2026\quad Research note v0.1}
+\begin{document}
+\maketitle
+\begin{abstract}
+Li and Yang (2026, Section 6.2, problem 6) ask for the compound minimax rate when prediction tasks have different output distributions. For independent observations with task-specific laws whose densities relative to a common non-atomic probability measure are bounded above and below by fixed positive constants, we show that the original common-design minimax rate remains valid. One estimator attains this rate without knowing the laws, density bounds, or heterogeneity radii. It uses a rank-based grid from an independent feature subsample, finite shape and variation nets, task-specific intercept estimates, and penalized validation. A three-part testing construction yields matching lower bounds for every fixed comparable design tuple, even when the estimator knows the laws. We do not assert computational efficiency, results without overlap, or a law-specific rate for atomic designs.
+\end{abstract}
+\section{Model and result}
+We retain the fixed-effects class of Li and Yang \cite{ly}. There are $m,n\geq1$, with $n$ independent pairs for each task $j$ and independence across tasks. Here $P_{ji}\sim\mu_j$ on $[0,1]$, and $Y_{ji}\mid P_{ji}\sim\operatorname{Bern}(g_j(P_{ji}))$. Every $g_j:[0,1]\to[0,1]$ is nondecreasing. The class $\Theta(\tau,V)$, for $\tau\in[0,1]$, $V\in[0,2]$, consists of tuples admitting a common nondecreasing real-valued witness $g_0$ such that $\norm{g_j-g_0}_\infty\leq\tau$ and $\TV(g_j-g_0)\leq V$, where $\TV$ of a function is its total variation on the ordered domain. Let $N=mn$ and
+\[
+ A=N^{-2/3},\qquad q=\min\{V^2,(V/n)^{2/3}\},\qquad
+ \Phi=A+\min\{\tau^2,1/n\}+\min\{\tau^2,q\}.
+\]
+The loss is the average integrated squared error, equivalently excess Brier risk,
+\[
+ \mathcal R(\widehat g;g)=\frac1m\sum_{j=1}^m\E_g\norm{\widehat g_j-g_j}_{L^2(\mu_j)}^2.
+\]
+Assume there is a common non-atomic Borel probability measure $\mu$ and constants $0<c\leq1\leq C<\infty$ such that for every $j$,
+\begin{equation}\label{overlap}
+ c\leq \frac{d\mu_j}{d\mu}\leq C\qquad \mu\text{-a.e.}
+\end{equation}
+The task laws can differ arbitrarily subject to this condition. In particular no smoothness of their densities is assumed. The estimator need not know $\mu,\mu_j,c,C,\tau,V$.
+\begin{theorem}\label{main}
+For every fixed tuple of laws satisfying \eqref{overlap},
+\[
+ c_1(c,C)\,\Phi\ \leq\ \inf_{\widehat g}\sup_{g\in\Theta(\tau,V)}\mathcal R(\widehat g;g)
+ \ \leq\ C_1(c,C)\,\Phi,
+\]
+with positive constants depending only on $c,C$. The lower bound allows all jointly measurable estimators, even those knowing the laws and radii. The upper bound holds for a single non-randomized jointly measurable procedure using only the observed pairs and $(m,n)$, simultaneously over the laws and radii satisfying the assumptions.
+\end{theorem}
+Thus the rate in \cite[Theorem 3.2]{ly} survives different but comparable non-atomic designs. Unlike the common-design pooled least-squares estimator, the construction below does not require the pooled regression target to be monotone. The estimator may return functions not themselves monotone, consistent with the source's decision class.
+\section{Independent rank grid}
+We use a feature-only reference subsample consisting of $r\geq1$ independent slots. Each has a design density satisfying \eqref{overlap}. Put $k=\lceil\log(er)\rceil\leq r$ and $J=\lceil r/k\rceil$. Sort the reference features, and cut at order statistics with ranks $k,2k,\ldots,(J-1)k$, using endpoints 0 and 1. Denote the resulting ordered cells by $I_1,\ldots,I_J$, using left-closed right-open intervals except for the last. Ties or endpoint coincidences have probability zero; define a constant output on such exceptional reference samples. The procedure does not compute the unknown CDF of $\mu$.
+
+With probability at least $1-r^{-3}$, the grid has
+\begin{equation}\label{mesh}
+ \max_l\mu(I_l)\leq \frac{128 k}{cr}\leq\frac{256}{cJ}.
+\end{equation}
+For the proof, the transformed reference features $F_\mu(P_i)$ have laws with densities between $c$ and $C$ relative to the uniform law on $[0,1]$. This follows because the pushforward of the non-atomic reference measure under its CDF is uniform, and density domination is preserved by a measurable map. The transform preserves the order almost surely (ties have probability zero). Divide the uniform interval into $B=\lfloor cr/(32k)\rfloor$ equal intervals when $B\geq1$. Each interval has an expected reference count at least $32k$. The multiplicative Chernoff bound for a sum of independent Bernoulli indicators gives probability at most $e^{-4k}$ of a count at most $2k$, by bounding the probability of a count below half its mean. A union bound is at most $r e^{-4k}\leq r^{-3}$. On the complementary event, every rank cell, which contains at most $k+1\leq2k$ reference points, has transformed length at most $2/B$: otherwise it contains a full interior equal interval. Since $B\geq cr/(64k)$ when $B\geq1$, this proves the first bound. When $B=0$ that bound is automatic. The second bound follows from $J\leq2r/k$. We call the event in \eqref{mesh} the good-grid event.
+
+Let $t_l$ be the left endpoint of cell $I_l$, and $Q_J$ the uniform counting measure on its $J$ ordered indices. A vector $a=(a_l)$ is identified with its step extension on the grid. On the good-grid event, for any vector $a$,
+\begin{equation}\label{norm}
+ \norm{a}_{L^2(\mu_j)}^2\leq (256C/c)\norm{a}_{L^2(Q_J)}^2.
+\end{equation}
+For any nondecreasing $g:[0,1]\to[0,1]$ its step approximation $g^{\rm step}(p)=g(t_l)$ on $I_l$ satisfies
+\begin{equation}\label{step}
+ \norm{g-g^{\rm step}}_{L^2(\mu_j)}^2\leq C\max_l\mu(I_l),
+\end{equation}
+since the sum of the squared oscillations over ordered cells is at most the square of total variation, at most one. This also holds for every choice of endpoint versions respecting monotonicity. If $r$ is at least a fixed positive fraction of $N$, the right side is $O_{c,C}(\log(eN)/N)=O_{c,C}(A)$, and the bad-grid probability is $O(A)$.
+\section{Nets and profiling task intercepts}
+On the $J$ indices, let $\mathcal M_J$ be the nondecreasing $[0,1]$ vectors. The classical monotone bracketing entropy bound \cite[Theorem 2.7.5]{vdvw}, also used in \cite[Lemma B.4]{ly}, implies that there is an $L^2(Q_J)$ $\epsilon$-net of size at most $\exp(K/\epsilon)$, uniformly in $J$ and $0<\epsilon\leq1$, with a universal $K$. Centers can be chosen inside $\mathcal M_J$ by selecting a representative from each nonempty bracket. Fix an ordered net for every deterministic $J,N$ and resolution used here in advance; thus the values of its vectors are not functions of the unknown design. Scaling gives nets of the nondecreasing vectors in $[0,W]$ with log size at most $K' W/\epsilon$ for $W>0$ and $\epsilon>0$ (a single zero vector suffices if $\epsilon\geq W$). This is a finite, possibly very large, construction; no computational complexity assertion is needed. Jordan decomposition on the ordered indices gives $d_l=d_1+u_l-v_l$ for any vector with variation at most $W$, with $u,v$ nondecreasing in $[0,W]$.
+
+We can replace the unknown real-valued witness by the ordinary unweighted average $\bar g=m^{-1}\sum_jg_j$. This is nondecreasing in $[0,1]$, and for $d_j=g_j-\bar g$,
+\[
+ \norm{d_j}_\infty\leq2\tau,\qquad \TV(d_j)\leq\min(2V,2)=:V'.
+\]
+These follow by subtracting the common witness and using subadditivity of variation; the additional cap 2 follows from the variation of the two monotone maps.
+
+For now take $n\geq3$. Split the pairs of every task into $s=\lfloor n/3\rfloor$ reference slots, $s$ intercept-fitting slots, and $v=n-2s$ validation slots. Then $s\geq n/5$, $v\geq n/3$. The reference sample has $r=ms\geq N/5$; its labels are not needed. Take a net $\mathcal A$ of $\mathcal M_J$ at resolution $\epsilon_0=N^{-1/3}$. We define finite families of candidates.
+
+\paragraph{Shared-only family.} For each $a\in\mathcal A$, output the common step function $a$ on all tasks. The family contains a comparator for $\bar g^{\rm step}$, whose average risk is $O_{c,C}(A+\tau^2)$ on the good grid, by \eqref{step}, \eqref{norm} and $\norm{g_j-\bar g}_\infty\leq2\tau$. Its log size is at most $K/\epsilon_0$.
+
+\paragraph{Intercept-only family.} For each $a\in\mathcal A$, let the unshifted prediction $b_j=a$ on each task. Given any such candidate, use its intercept-fitting slots to compute
+\begin{equation}\label{offset}
+ \hat c_j=\frac1s\sum_{i\in\mathrm{fit}(j)}(Y_{ji}-b_j(P_{ji})),\qquad
+ f_j=\operatorname{clip}_{[0,1]}(b_j+\hat c_j).
+\end{equation}
+For a fixed reference grid and fixed unshifted vectors $b_j\in[-2,3]$, $\hat c_j$ is unbiased for $c_j^*=\int(g_j-b_j)\,d\mu_j$, and its variance is at most $9/s$ by the range $[-3,3]$ of the residual. Since $c_j^*$ minimizes the squared approximation risk over constant offsets, direct expansion and clipping show
+\begin{equation}\label{profile}
+ \E_{\mathrm{fit}}\norm{f_j-g_j}_{L^2(\mu_j)}^2
+ \leq \inf_{z\in\mathbb R}\norm{b_j+z-g_j}_{L^2(\mu_j)}^2+9/s.
+\end{equation}
+The comparator using $a\approx\bar g^{\rm step}$ and $z=d_j(t_1)$ has squared approximation error $O_{c,C}(A+(V')^2)$ because $|d_j(p)-d_j(t_1)|\leq V'$ for every $p$. The expected risk after fitting is $O_{c,C}(A+1/n+V^2)$. The log size of this family is again at most $K/\epsilon_0$. In particular, the intercept parameters need not be put in a global net, which would add an avoidable logarithm.
+
+\paragraph{Variation families.} For each $W$ in the finite list $\{2^{1-b}:0\leq b\leq\lceil\log_2(2N)\rceil\}$, use two scaled monotone nets of resolution $\epsilon_W=(W/n)^{1/3}$ per task, each on $[0,W]$. For each choice of $a\in\mathcal A$ and $u_j,v_j$ from those nets, set $b_j=a+u_j-v_j$ and fit intercepts by \eqref{offset}. The family has log size bounded by $K/\epsilon_0+2mK'W/\epsilon_W$. If $W\geq V'$, use the Jordan decomposition of $d_j(t_l)$ and the comparator $z=d_j(t_1)$ to bound the risk in \eqref{profile}. The step version of $g_j$ equals the step version of $\bar g$ plus that deviation vector, and $g_j$ itself is monotone, so \eqref{step} applies to the full target. Summing the three net approximation errors and discretization error in squared norm gives expected risk $O_{c,C}(A+1/n+\epsilon_W^2)$ for this comparator.
+\section{Penalized validation and adaptation}
+Use the validation slots to select one candidate tuple from the union of these families. Each family receives equal prior mass and each of its indexed candidates receives an equal share of that mass. Duplicate predictions may have distinct indices. Write $w_i>0$ for the resulting weights, summing to one, and $T=mv$. Conditional on reference and intercept-fitting data, all candidates are fixed clipped functions and all validation pairs are independent. The average risk $r_i$ of a candidate conditional on those data is exactly the expected average validation excess loss, since validation counts are equal across tasks. Let $\widehat L_i$ be its average observed validation squared loss. Select an index minimizing
+\[
+ \widehat L_i+16\log(2/w_i)/T
+\]
+with a fixed tie-break. We give the elementary oracle bound to track the complexity of each family separately.
+
+For a single validation pair, the difference of the losses of $f$ and its true $g$ is $Z=(f-g)(f+g-2Y)$. Its expectation is the squared prediction error and $\E Z^2\leq4\E(f-g)^2$. The centered variable is bounded by 2 in absolute value. Bernstein's inequality for independent, not necessarily identically distributed, variables and $\sqrt{8 r_i t/T}\leq r_i/2+4t/T$ imply
+\[
+ |\widehat\Delta_i-r_i|\leq r_i/2+16\{\log(2/w_i)+x\}/T
+\]
+simultaneously for all indices with conditional probability at least $1-e^{-x}$ for $x\geq0$. Here $\widehat\Delta_i$ subtracts the same empirical loss of the true maps from $\widehat L_i$; the union bound uses $t=\log(2/w_i)+x$. On this event, comparing penalized losses of the selected index and any fixed candidate gives
+\[
+ r_{\hat i}\leq3r_i+64\{\log(2/w_i)+x\}/T.
+\]
+Integrating the tail gives the conditional expected risk bound
+\begin{equation}\label{oracle}
+ \E_{\mathrm{val}}r_{\hat i}\leq3r_i+64\{\log(2/w_i)+1\}/T.
+\end{equation}
+The log penalty is computable from the pre-fixed finite nets. The number of families is $O(\log(eN))$, so the contribution of family selection is $O(\log\log(e^e N)/N)=O(A)$. The shared net contributes $O(1/(N\epsilon_0))=O(A)$. For the variation family the additional net contribution is $O(W/(n\epsilon_W))=O((W/n)^{2/3})$. The comparator index for each family can be chosen from reference data and the fixed true tuple, independently of intercept-fitting and validation. Apply \eqref{oracle} conditionally, then take expectations over fitting. On bad grids the selected clipped risk is at most one, so the unconditional bound adds only $O(A)$.
+
+The shared family gives $O_{c,C}(A+\tau^2)$. The intercept family gives $O_{c,C}(A+1/n+V^2)$. If $V' > 1/\sqrt n$, some listed $W$ satisfies $V'\leq W\leq2V'$; it gives $O_{c,C}(A+1/n+(V/n)^{2/3})$. If $V'\leq1/\sqrt n$, the intercept bound with $(V')^2$ already suffices for the smaller variation cost, since $V'\leq 2V$ and $\min\{(V')^2,(V'/n)^{2/3}\}\leq4q$. Thus the best of these comparisons yields
+\[
+ \mathcal R(\hat g;g)\leq C_2(c,C)[A+\min\{\tau^2,1/n+q\}]\leq C_2(c,C)\Phi,
+\]
+using $\min(t,b+d)\leq\min(t,b)+\min(t,d)$ for nonnegative arguments. No choice in the algorithm needs $V,\tau$ or the density bounds.
+
+\paragraph{Small sample sizes.} If $n\leq2$ and $N\geq2$, split the full list of slots deterministically into $\lfloor N/2\rfloor$ reference slots and the rest for validation. Use only the shared net. The expected validation excess risk is then the average over validation slots (not necessarily balanced among tasks). The same oracle calculation applies to this average, and the shared comparator has risk $O_{c,C}(A+\tau^2)$ on every task. For any common candidate function $f$, $\norm{f-\bar g}_{L^2(\mu)}^2\leq(2/c)(r_{\mathrm{val}}(f)+4\tau^2)$ by comparing to the true map of each validation slot and averaging. The target compound risk is at most $2C\norm{f-\bar g}_{L^2(\mu)}^2+8\tau^2$. Thus the selected shared candidate attains $O_{c,C}(A+\tau^2)=O_{c,C}(\Phi)$, because $\tau^2\leq n\min(\tau^2,1/n)$ and $n\leq2$. When $N=1$ use the constant $1/2$. All selections involve finite pre-fixed nets, finite sorting, and measurable evaluations of step functions. This proves the upper bound, including measurability and adaptivity.
+\section{Lower bound for every fixed comparable design tuple}
+We provide the testing argument, based on the Assouad construction in \cite[Appendix B.1]{ly}, to account explicitly for the unequal design masses. The reference law is non-atomic, so for each integer $k\geq1$ there are $k$ ordered intervals of equal $\mu$-mass $1/k$. Every task assigns each mass between $c/k$ and $C/k$. Define the baseline $b_l=1/2+(2l-k-1)h$ for $1\leq l\leq k$, and the signed staircase $b_l+\sigma_l h$, $\sigma_l\in\{-1,1\}$. With $kh\leq1/4$, these are nondecreasing and lie in $[1/4,3/4]$; their differences from the baseline have sup norm $h$ and total variation at most $2kh$. Extend the plateaus to $[0,1]$ with consistent endpoint conventions.
+
+Set $\gamma=1/(32\sqrt C)$. When two vertices differ in one bit affecting $t$ independent slots, the full-data KL divergence is at most $(64/3)Ct h^2/k$, using the Bernoulli chi-square upper bound and the probability of the changed interval. It is at most $1/48$ if $h\leq\gamma\sqrt{k/t}$. Pinsker's inequality makes total variation distance less than $1/4$. For each affected task and bit classify by the sign of the estimated map's average on that interval under the reference law, minus the baseline. Clipping the estimator first only helps. A wrong bit incurs integrated squared loss at least $ch^2/k$ by Jensen and lower density domination. Pair adjacent sign vectors under the uniform distribution on vertices: the average error probability of any full-data test is at least $(1-1/4)/2=3/8$. This applies even with auxiliary independent randomization. Sum over the $k$ bits for each task and average over tasks. For shared signs the classification for each task has the same testing bound, and for separate signs a flipped bit affects only that task. In either construction the minimax risk is at least $3ch^2/8$.
+
+For the shared-shape contribution, use $k=\lfloor N^{1/3}\rfloor$ and $h=\gamma\sqrt{k/N}$, with one shared sign vector for all tasks. The witness is the shared true staircase, so all radii are allowed. Here $t=N$ and $kh\leq\gamma$. The resulting bound is a positive constant times $N^{-2/3}$.
+
+For the offset contribution, use $k=1$, constant witness $1/2$, and independent signs across tasks with $h=\gamma\min\{\tau,1/\sqrt n\}$. This has zero deviation variation and $t=n$, yielding a constant times $\min\{\tau^2,1/n\}$ (trivial if $h=0$).
+
+For the local variation contribution, when $\tau V>0$ take $T_0=(nV^2)^{1/3}$, $k=\max\{1,\lfloor T_0\rfloor\}$ and $h=\gamma\min\{\tau,V/k,\sqrt{k/n}\}$. Use the baseline as witness and independent sign vectors across tasks. Then $kh\leq\gamma V\leq1/16$, $2kh\leq V$, and $t=n$. If $T_0<1$, $k=1$ and $V^2<1/n$, so $h^2=\gamma^2\min\{\tau^2,V^2\}$. Otherwise $T_0/2\leq k\leq T_0$, so $V^2/k^2\geq(V/n)^{2/3}$ and $k/n\geq(V/n)^{2/3}/2$. In both cases $h^2\geq(\gamma^2/2)\min\{\tau^2,q\}$. Zero radii make the corresponding lower bound trivial. The maximum of the three minimax lower bounds is at least one third of their sum, completing Theorem \ref{main}.
+\section{Scope and corroboration}
+The result answers the comparable-density regime of \cite[Section 6.2, problem 6]{ly}, even when the common reference and individual densities are unknown. Classical monotone entropy, offset profiling, concentration and Assouad testing are credited; the contribution is their construction under differing designs with the same adaptive compound rate. The finite grids can be computationally enormous. We do not resolve unbounded density ratios, loss of overlap, atomic law-specific rates, calibration error rather than excess Brier risk, or other open problems of the source. The accompanying script corroborates the rank-cell geometry, norm and step approximation, exact offset identity, staircase testing and penalty/rate algebra. It is not the proof. No empirical climate-data validation, external peer review, or certified global priority is claimed. ChatGPT assisted with proof development, checks and manuscript preparation; AI systems are not scholarly authors.
+\begin{thebibliography}{9}
+\bibitem{ly} X. Li and C. Yang. Recalibrating Many Questions with Few Labels: Minimax Rates and Identification Limits. arXiv:2610.18488v1, October 13, 2026. Definition 2.2, Theorem 3.2, Section 6.2 problem 6 and Appendix B. \url{https://arxiv.org/abs/2610.18488}.
+\bibitem{vdvw} A. W. van der Vaart and J. A. Wellner. \emph{Weak Convergence and Empirical Processes: With Applications to Statistics}. Springer, 1996. Theorem 2.7.5.
+\end{thebibliography}
+\end{document}

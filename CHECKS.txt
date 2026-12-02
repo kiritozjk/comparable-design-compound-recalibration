@@ -1,0 +1,9 @@
+﻿R18 v0.1, 2026-12-02. Original Linux verification independently reproduced on Windows.
+Finite corroboration only; see main.tex for analytical proof.
+
+Ordered rank-grid geometry cases: 1000
+Exact step approximation and norm-domination cases: 1000
+Exact intercept-profile cases: 72
+Exact staircase cases: 510 ; exact adjacent Bernoulli chi-square checks: 3586
+Rate and penalized holdout algebra cases: 10000
+All finite checks passed.
