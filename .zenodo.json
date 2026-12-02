@@ -1,0 +1,23 @@
+{
+  "title": "Adaptive compound recalibration under comparable, unknown output laws",
+  "creators": [
+    {
+      "name": "Zhang, Jingkun",
+      "orcid": "0009-0002-5055-2527",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "description": "<p>We address the comparable-density regime of Li and Yang (2026), Section 6.2 problem 6. For independent Bernoulli-labelled observations under different non-atomic output laws with densities uniformly bounded above and below relative to a common law, the compound minimax risk retains the common-design order. A single adaptive estimator uses only observed pairs and task/sample counts, without knowing the laws, overlap constants or heterogeneity radii. Matching lower bounds hold for each fixed comparable design tuple. Computational efficiency, arbitrary non-overlap, atomic laws and empirical climate-data performance remain outside scope.</p><p>ChatGPT assisted with the proof, checks and manuscript; AI collaborators are not scholarly authors. Original scholarly text CC BY 4.0, original code MIT, to the extent of rights held.</p>",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "version": "0.1",
+  "language": "eng",
+  "keywords": [
+    "probability recalibration",
+    "minimax rates",
+    "heterogeneous designs",
+    "isotonic regression",
+    "multi-task learning"
+  ]
+}
